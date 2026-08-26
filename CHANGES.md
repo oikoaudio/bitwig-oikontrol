@@ -4,6 +4,7 @@ This document now tracks intentional modifications made to the `bitwig-oikontrol
 
 ## Unreleased
 
+- Melodic Step and Nested Rhythm now apply user step or pulse edits incrementally, preserving neighboring note timing and expression while retaining whole-pattern rewrites for generation and structural transformations.
 - Aligned Akai Fire sequencer navigation: `PATTERN UP/DOWN` pages Multiclip time (`SHIFT` pages scenes), while `GRID LEFT/RIGHT` rotates whole clips through play start and retains note/line movement for focused subtargets. Melo Gen now shows shifted clip-start feedback, and Fugue source/derived lines follow the same target rule.
 - Fixed Browser on an empty newly created track incorrectly using a stale pinned device from the previous track and showing that device's presets.
 - Added global `SHIFT + ALT + SELECT` deletion for Bitwig's explicitly selected device; when none is selected, the gesture reports `No Device` without deleting anything.

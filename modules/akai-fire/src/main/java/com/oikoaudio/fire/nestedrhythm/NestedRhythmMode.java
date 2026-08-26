@@ -585,7 +585,7 @@ public final class NestedRhythmMode extends Layer implements StepSequencerHost, 
         if (!canWriteSelectedClipFromContinuousControl()) {
             return;
         }
-        writeEditablePulses();
+        writeEditablePulseChanges();
         nestedRhythmOwnsSelectedClip = true;
         oled.valueInfo(label, value);
         driver.notifyPopup(label, value);
@@ -594,6 +594,11 @@ public final class NestedRhythmMode extends Layer implements StepSequencerHost, 
     private void writeEditablePulses() {
         refreshClipCursor();
         clipWriter.write(editablePulses, expressionSettings(), loopLengthBeats());
+    }
+
+    private void writeEditablePulseChanges() {
+        refreshClipCursor();
+        clipWriter.writeEdits(editablePulses, expressionSettings());
     }
 
     private void handleNoteStepObject(final NoteStep noteStep) {
@@ -2336,6 +2341,7 @@ public final class NestedRhythmMode extends Layer implements StepSequencerHost, 
         if (selectedClipSlotIndex != lastSelectedClipSlotIndex) {
             observedNoteSteps.clear();
             noteVariationAdapter.clear();
+            clipWriter.reset();
             nestedRhythmOwnsSelectedClip = false;
             lastSelectedClipSlotIndex = selectedClipSlotIndex;
         }
