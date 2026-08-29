@@ -8,11 +8,11 @@ class MulticlipContextFeedbackTest {
     @Test
     void asksForAGroupOrChildWhenNoContainingGroupWasFound() {
         assertEquals(
-                new MulticlipContextFeedback.Message("No PolySeq", "Select or name group"),
+                new MulticlipContextFeedback.Message("No Multiclip Seq", "Select or name group"),
                 MulticlipContextFeedback.message(
                         MulticlipGroupCursorController.Discovery.NOT_FOUND, false, 0, 0));
         assertEquals(
-                new MulticlipContextFeedback.Message("Multiple PolySeq", "Select target group"),
+                new MulticlipContextFeedback.Message("Multiple Groups", "Select Multiclip Seq"),
                 MulticlipContextFeedback.message(
                         MulticlipGroupCursorController.Discovery.MULTIPLE, false, 0, 0));
     }
