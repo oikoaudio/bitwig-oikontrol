@@ -3,6 +3,7 @@ package com.oikoaudio.fire.chordstep;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.bitwig.extension.controller.api.Clip;
@@ -69,6 +70,21 @@ class ChordStepClipEditorTest {
                 .clearStepsAtX(
                         org.mockito.ArgumentMatchers.anyInt(),
                         org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    void repeatedHeldStepRewritesClearPendingPitchesBeforeObserverResync() {
+        final Clip clip = mock(Clip.class);
+        final ChordStepObservedState state = new ChordStepObservedState(() -> 8);
+        state.handleObservedStepData(80, 67, NoteStep.State.NoteOn.ordinal(), 16);
+        final ChordStepClipEditor<ChordStepEventIndex.Event> editor = editor(clip, state);
+
+        editor.writeChordAtStep(2, new int[] {60}, 96, 0.25);
+        editor.writeChordAtStep(2, new int[] {60, 64}, 96, 0.25);
+
+        verify(clip).clearStep(32, 60);
+        verify(clip, times(2)).setStep(32, 60, 96, 0.25);
+        verify(clip).setStep(32, 64, 96, 0.25);
     }
 
     private static ChordStepClipEditor<ChordStepEventIndex.Event> editor(

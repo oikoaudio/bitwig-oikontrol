@@ -1252,11 +1252,11 @@ public final class ChordStepMode extends Layer implements StepSequencerHost, Seq
     }
 
     private boolean isVisibleGlobalStep(final int globalStep) {
-        return globalStep >= chordStepOffset() && globalStep < chordStepOffset() + STEP_COUNT;
+        return chordStepClips.position().isAbsoluteStepVisible(globalStep);
     }
 
     private int globalToLocalStep(final int globalStep) {
-        return globalStep - chordStepOffset();
+        return chordStepClips.position().absoluteToLocalStep(globalStep);
     }
 
     private boolean canExtendHeldChordRange(final int anchorStepIndex, final int targetStepIndex) {
@@ -1876,7 +1876,7 @@ public final class ChordStepMode extends Layer implements StepSequencerHost, Seq
     }
 
     private int localToGlobalStep(final int localStep) {
-        return chordStepOffset() + localStep;
+        return chordStepClips.position().localToAbsoluteStep(localStep);
     }
 
     private int localToGlobalFineStep(final int localStep) {
