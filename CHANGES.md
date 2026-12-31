@@ -94,6 +94,19 @@ This document now tracks intentional modifications made to the `bitwig-oikontrol
 - Akai Fire now separates fixed `Default Clip Length` for empty clip creation from `Launcher Record Length` for fixed/manual/rounded launcher recording.
 - Added an Akai Fire `Screen Message Hold` preference with 750 ms, 1.5 s, and 3 s OLED transient message durations.
 
+## [2.23.1](https://github.com/oikoaudio/bitwig-oikontrol/compare/oikontrol-v2.23.0...oikontrol-v2.23.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency org.mockito:mockito-core to v5.25.0 ([c96622a](https://github.com/oikoaudio/bitwig-oikontrol/commit/c96622a6ca9c87904082ad4603750e9d9bafb3c3))
+* **deps:** update dependency org.mockito:mockito-core to v5.25.0 ([c0bbb04](https://github.com/oikoaudio/bitwig-oikontrol/commit/c0bbb045a473a5a87c59b0ce8f9c64e362157a72))
+* **deps:** update junit-framework monorepo to v6 ([332d1dc](https://github.com/oikoaudio/bitwig-oikontrol/commit/332d1dc280ab4916864f7fe8f9d0519fd752dacd))
+* **deps:** update junit-framework monorepo to v6 ([c131b62](https://github.com/oikoaudio/bitwig-oikontrol/commit/c131b6219e726bbcd6c9979d22bfb19186ced4d1))
+* **fire:** preserve neighboring notes during step edits ([09b70d7](https://github.com/oikoaudio/bitwig-oikontrol/commit/09b70d7bfb8a7f94369e6322e0ef5aee1f0b9cf9))
+* **fire:** preserve notes during step edits and rename PolySeq groups ([526d811](https://github.com/oikoaudio/bitwig-oikontrol/commit/526d811f6d1977cade1175e3c49a831796bfbff0))
+* **fire:** stabilize Poly Step edit synchronization ([fb3f4d5](https://github.com/oikoaudio/bitwig-oikontrol/commit/fb3f4d5c83c2a7b4731d2c5705527d6c68928790))
+
 ## [2.23.0](https://github.com/oikoaudio/bitwig-oikontrol/compare/oikontrol-v2.22.0...oikontrol-v2.23.0) (2026-08-26)
 
 
