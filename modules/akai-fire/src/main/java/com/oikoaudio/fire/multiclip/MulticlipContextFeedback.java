@@ -10,10 +10,10 @@ final class MulticlipContextFeedback {
             final int childCount,
             final int eligibleChildCount) {
         if (discovery == MulticlipGroupCursorController.Discovery.NOT_FOUND) {
-            return new Message("No PolySeq", "Select or name group");
+            return new Message("No Multiclip Seq", "Select or name group");
         }
         if (discovery == MulticlipGroupCursorController.Discovery.MULTIPLE) {
-            return new Message("Multiple PolySeq", "Select target group");
+            return new Message("Multiple Groups", "Select Multiclip Seq");
         }
         if (!groupReady) {
             return new Message("Setup not found", "Select group/child");

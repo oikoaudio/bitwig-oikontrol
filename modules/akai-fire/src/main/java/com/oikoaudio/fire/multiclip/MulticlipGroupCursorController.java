@@ -6,7 +6,7 @@ import com.bitwig.extension.controller.api.Track;
 import com.bitwig.extension.controller.api.TrackBank;
 import java.util.function.Consumer;
 
-/** Acquires a selected parent group first, with a project-wide named PolySeq fallback. */
+/** Acquires a selected parent group first, with a project-wide named Multiclip Seq fallback. */
 final class MulticlipGroupCursorController {
     private static final int MAX_TARGET_ATTEMPTS = 20;
     private static final long TARGET_RETRY_MS = 50;
@@ -113,7 +113,7 @@ final class MulticlipGroupCursorController {
             final Track track = projectTracks.getItemAt(index);
             if (track.exists().get()
                     && track.isGroup().get()
-                    && MulticlipPolySeqGroup.matches(track.name().get())) {
+                    && MulticlipSeqGroup.matches(track.name().get())) {
                 state.matches++;
                 state.absoluteIndex = pageStart + index;
                 if (state.matches > 1) {
@@ -153,7 +153,7 @@ final class MulticlipGroupCursorController {
         final Track track = projectTracks.getItemAt(indexInBank);
         if (!track.exists().get()
                 || !track.isGroup().get()
-                || !MulticlipPolySeqGroup.matches(track.name().get())) {
+                || !MulticlipSeqGroup.matches(track.name().get())) {
             onComplete.accept(Discovery.NOT_FOUND);
             return;
         }

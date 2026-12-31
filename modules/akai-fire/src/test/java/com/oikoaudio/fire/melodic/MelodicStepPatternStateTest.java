@@ -49,17 +49,17 @@ class MelodicStepPatternStateTest {
     }
 
     @Test
-    void ensureStepCreatesAndStoresDefaultOnlyForInactiveSteps() {
+    void stepOrDefaultDoesNotMutatePatternBeforeTheEditIsApplied() {
         final MelodicStepPatternState state = new MelodicStepPatternState(16);
         final MelodicPattern.Step created = activeStep(2, 65);
 
-        assertSame(created, state.ensureStep(2, () -> created));
-        assertEquals(created, state.currentPattern().step(2));
+        assertSame(created, state.stepOrDefault(2, () -> created));
+        assertEquals(MelodicPattern.Step.rest(2), state.currentPattern().step(2));
 
         final MelodicPattern.Step active = activeStep(3, 70);
         state.setCurrentPattern(state.currentPattern().withStep(active));
 
-        assertEquals(active, state.ensureStep(3, () -> activeStep(3, 71)));
+        assertEquals(active, state.stepOrDefault(3, () -> activeStep(3, 71)));
     }
 
     @Test

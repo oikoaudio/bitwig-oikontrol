@@ -488,7 +488,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
 
     private void assignPitchToStep(final int stepIndex, final int pitch) {
         final MelodicPattern.Step step = ensureStep(stepIndex);
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(step.withPitch(pitch)),
                 "Pitch",
                 pitchName(pitch));
@@ -967,7 +967,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
                 step.pitch() != null
                         ? applyCurrentAccentState(step.withActive(true))
                         : restoreGeneratedStepOrDefault(stepIndex);
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(created),
                 "Step",
                 Integer.toString(stepIndex + 1));
@@ -983,12 +983,12 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         if (stepIndex + 1 < STEP_COUNT && pattern.step(stepIndex + 1).tieFromPrevious()) {
             pattern = pattern.withStep(pattern.step(stepIndex + 1).withTieFromPrevious(false));
         }
-        applyPattern(pattern, "Clear", "Step " + (stepIndex + 1));
+        applyPatternIncrementally(pattern, "Clear", "Step " + (stepIndex + 1));
     }
 
     private void toggleAccent(final int stepIndex) {
         final MelodicPattern.Step step = ensureStep(stepIndex);
-        applyPattern(
+        applyPatternIncrementally(
                 patternState
                         .currentPattern()
                         .withStep(
@@ -1017,7 +1017,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
                                     .withVelocity(targetAccent ? 118 : DEFAULT_VELOCITY));
         }
         padSurface.consumeHeldStepGesture();
-        applyPattern(updated, "Accent", targetAccent ? "Accented" : "Normal");
+        applyPatternIncrementally(updated, "Accent", targetAccent ? "Accented" : "Normal");
     }
 
     private void toggleTie(final int stepIndex) {
@@ -1029,12 +1029,12 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         final boolean newTie = !next.tieFromPrevious();
         MelodicPattern pattern = patternState.currentPattern().withStep(step);
         pattern = pattern.withStep(next.withTieFromPrevious(newTie));
-        applyPattern(pattern, "Tie", newTie ? "On" : "Off");
+        applyPatternIncrementally(pattern, "Tie", newTie ? "On" : "Off");
     }
 
     private void toggleSlide(final int stepIndex) {
         final MelodicPattern.Step step = ensureStep(stepIndex);
-        applyPattern(
+        applyPatternIncrementally(
                 patternState
                         .currentPattern()
                         .withStep(
@@ -1045,7 +1045,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
     }
 
     private MelodicPattern.Step ensureStep(final int stepIndex) {
-        return patternState.ensureStep(stepIndex, () -> defaultStep(stepIndex));
+        return patternState.stepOrDefault(stepIndex, () -> defaultStep(stepIndex));
     }
 
     private MelodicPattern.Step restoreGeneratedStepOrDefault(final int stepIndex) {
@@ -1076,7 +1076,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
 
     private void setLoopSteps(final int newLoopSteps) {
         loopSteps = Math.max(1, Math.min(STEP_COUNT, newLoopSteps));
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withLoopSteps(loopSteps),
                 "Loop",
                 Integer.toString(loopSteps));
@@ -1091,6 +1091,21 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         loopSteps = pattern.loopSteps();
         patternState.setCurrentPattern(pattern.withLoopSteps(loopSteps));
         clipWriter.writeToClip(cursorClip, patternState.currentPattern(), STEP_LENGTH);
+        oled.valueInfo(label, value);
+        driver.notifyPopup(label, value);
+    }
+
+    private void applyPatternIncrementally(
+            final MelodicPattern pattern, final String label, final String value) {
+        if (!ensureClipAvailable()) {
+            return;
+        }
+        refreshClipCursor();
+        final MelodicPattern previous = patternState.currentPattern();
+        loopSteps = pattern.loopSteps();
+        final MelodicPattern next = pattern.withLoopSteps(loopSteps);
+        patternState.setCurrentPattern(next);
+        clipWriter.writeChangesToClip(cursorClip, previous, next, STEP_LENGTH);
         oled.valueInfo(label, value);
         driver.notifyPopup(label, value);
     }
@@ -1152,7 +1167,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         final MelodicPattern.Step step = ensureStep(stepIndex);
         final int currentPitch =
                 step.pitch() == null ? phraseContext().baseMidiNote() : step.pitch();
-        applyPattern(
+        applyPatternIncrementally(
                 patternState
                         .currentPattern()
                         .withStep(
@@ -1178,7 +1193,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         final int currentPitch =
                 step.pitch() == null ? phraseContext().baseMidiNote() : step.pitch();
         final int shiftedPitch = Math.max(0, Math.min(127, currentPitch + amount * 12));
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(step.withPitch(shiftedPitch)),
                 "Octave",
                 pitchName(shiftedPitch));
@@ -1197,7 +1212,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
             return;
         }
         final MelodicPattern.Step step = ensureStep(editingStepIndex());
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(step.withGate(step.gate() + amount * 0.05)),
                 "Gate Len",
                 "%.2f".formatted(step.gate() + amount * 0.05));
@@ -1216,7 +1231,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
             return;
         }
         final MelodicPattern.Step step = ensureStep(editingStepIndex());
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(step.withVelocity(step.velocity() + amount)),
                 "Velocity",
                 Integer.toString(step.velocity() + amount));
@@ -1236,7 +1251,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         }
         final MelodicPattern.Step step = ensureStep(editingStepIndex());
         final double nextChance = Math.max(0.0, Math.min(1.0, step.chance() + amount * 0.05));
-        applyPattern(
+        applyPatternIncrementally(
                 patternState.currentPattern().withStep(step.withChance(nextChance)),
                 "Chance",
                 "%d%%".formatted((int) Math.round(nextChance * 100.0)));
@@ -1277,7 +1292,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
                     case 3 -> "Tie";
                     default -> "Normal";
                 };
-        applyPattern(pattern, "Artic", label);
+        applyPatternIncrementally(pattern, "Artic", label);
     }
 
     private void handleMainEncoder(final int inc) {
@@ -2241,7 +2256,7 @@ public class MelodicStepMode extends Layer implements StepSequencerHost, SeqClip
         }
         patternState.setCurrentPattern(nextCached);
         patternState.setBasePattern(nextBase);
-        applyPattern(
+        applyPatternIncrementally(
                 nextCached,
                 label,
                 updatedCount == 1 ? value : "%s (%d)".formatted(value, updatedCount));

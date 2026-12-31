@@ -109,6 +109,19 @@ public class StepViewPosition {
         return loopStartStep() + getStepOffset();
     }
 
+    public int localToAbsoluteStep(final int localStep) {
+        return getAbsoluteStepOffset() + localStep;
+    }
+
+    public int absoluteToLocalStep(final int absoluteStep) {
+        return absoluteStep - getAbsoluteStepOffset();
+    }
+
+    public boolean isAbsoluteStepVisible(final int absoluteStep) {
+        final int localStep = absoluteToLocalStep(absoluteStep);
+        return localStep >= 0 && localStep < stepsPerPage;
+    }
+
     public double getPosition() {
         return pagePosition * gridResolution;
     }

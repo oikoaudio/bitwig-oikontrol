@@ -1,6 +1,7 @@
 package com.oikoaudio.fire.chordstep;
 
 import com.bitwig.extension.controller.api.Clip;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntUnaryOperator;
 
@@ -15,6 +16,7 @@ final class ChordStepClipEditor<E> {
     private final IntUnaryOperator localToGlobalFineStep;
     private final Runnable queueObservationResync;
     private final int fineStepsPerStep;
+    private final Map<Integer, Map<Integer, Integer>> pendingWrittenStartsByStep = new HashMap<>();
 
     public ChordStepClipEditor(
             final Clip observedClip,
@@ -52,6 +54,7 @@ final class ChordStepClipEditor<E> {
         clearChordStep(stepIndex);
         for (final int midiNote : notes) {
             observedClip.setStep(fineStart, midiNote, velocity, duration);
+            rememberPendingWrite(stepIndex, midiNote, fineStart);
         }
         invalidateObservedChordStep(stepIndex);
         queueObservationResync.run();
@@ -59,7 +62,12 @@ final class ChordStepClipEditor<E> {
 
     public void clearChordStep(final int stepIndex) {
         final int globalStep = localToGlobalStep.applyAsInt(stepIndex);
-        final Map<Integer, Integer> ownedStarts = observedState.noteStartsForStep(globalStep);
+        final Map<Integer, Integer> ownedStarts =
+                new HashMap<>(observedState.noteStartsForStep(globalStep));
+        final Map<Integer, Integer> pendingStarts = pendingWrittenStartsByStep.remove(stepIndex);
+        if (pendingStarts != null) {
+            ownedStarts.putAll(pendingStarts);
+        }
         if (!ownedStarts.isEmpty()) {
             ownedStarts.forEach(
                     (midiNote, fineStart) -> observedClip.clearStep(fineStart, midiNote));
@@ -76,16 +84,27 @@ final class ChordStepClipEditor<E> {
 
     public void setChordStep(
             final int stepIndex, final int midiNote, final int velocity, final double duration) {
-        observedClip.setStep(
-                localToGlobalFineStep.applyAsInt(stepIndex), midiNote, velocity, duration);
+        final int fineStart = localToGlobalFineStep.applyAsInt(stepIndex);
+        observedClip.setStep(fineStart, midiNote, velocity, duration);
+        rememberPendingWrite(stepIndex, midiNote, fineStart);
     }
 
     public void clearChordNote(final int stepIndex, final int midiNote) {
         final Map<Integer, Integer> observedStarts =
                 observedState.noteStartsForStep(localToGlobalStep.applyAsInt(stepIndex));
+        final Map<Integer, Integer> pendingStarts = pendingWrittenStartsByStep.get(stepIndex);
         final int fineStart =
-                observedStarts.getOrDefault(midiNote, localToGlobalFineStep.applyAsInt(stepIndex));
+                pendingStarts != null && pendingStarts.containsKey(midiNote)
+                        ? pendingStarts.get(midiNote)
+                        : observedStarts.getOrDefault(
+                                midiNote, localToGlobalFineStep.applyAsInt(stepIndex));
         observedClip.clearStep(fineStart, midiNote);
+        if (pendingStarts != null) {
+            pendingStarts.remove(midiNote);
+            if (pendingStarts.isEmpty()) {
+                pendingWrittenStartsByStep.remove(stepIndex);
+            }
+        }
         invalidateObservedChordStep(stepIndex);
         queueObservationResync.run();
     }
@@ -94,5 +113,12 @@ final class ChordStepClipEditor<E> {
         final int globalStep = localToGlobalStep.applyAsInt(stepIndex);
         observedState.invalidateStep(globalStep);
         fineNudgeSession.invalidateStep(stepIndex);
+    }
+
+    private void rememberPendingWrite(
+            final int stepIndex, final int midiNote, final int fineStart) {
+        pendingWrittenStartsByStep
+                .computeIfAbsent(stepIndex, ignored -> new HashMap<>())
+                .put(midiNote, fineStart);
     }
 }

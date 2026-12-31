@@ -426,11 +426,11 @@
       </ul>
       <p>Choose either discovery path before entering Multiclip Seq:</p>
       <ul>
-        <li><strong>Explicit selection:</strong> Select the target group or one of its direct child tracks. A compatible selected context is authoritative and does not require <code>[PolySeq]</code> in the group name. Selecting a child clip also opens that exact lane and scene for editing.</li>
-        <li><strong>Named discovery:</strong> If the current selection is elsewhere, include <code>PolySeq</code> in the name of exactly one suitable group; <code>[PolySeq]</code> is the recommended spelling. If several groups match, select the intended group or child explicitly.</li>
+        <li><strong>Explicit selection:</strong> Select the target group or one of its direct child tracks. A compatible selected context is authoritative and does not require <code>[Multiclip Seq]</code> in the group name. Selecting a child clip also opens that exact lane and scene for editing.</li>
+        <li><strong>Named discovery:</strong> If the current selection is elsewhere, include <code>Multiclip Seq</code> in the name of exactly one suitable group; <code>[Multiclip Seq]</code> is the recommended spelling. If several groups match, select the intended group or child explicitly.</li>
       </ul>
       <p>Multiclip Seq tries explicit selection first. If the group is selected, the mode pins it and chooses an eligible direct child lane. If a direct child is selected, the mode moves to and pins its nearest parent group while keeping the selected child clip authoritative for editing. An explicitly selected context is accepted when it is a group with at least one MIDI-capable direct child; the extension cannot verify that the children's MIDI routing reaches the group.</p>
-      <p>If that selected context is unsuitable, Multiclip Seq uses named discovery across the whole project. Matching ignores case, spaces, hyphens, and underscores. Exactly one matching group is pinned; <code>No PolySeq</code> means none was found, while <code>Multiple PolySeq</code> asks you to select the intended group explicitly. A named group must still contain at least one MIDI-capable direct child. Deeper nested sequencing tracks are not included.</p>
+      <p>If that selected context is unsuitable, Multiclip Seq uses named discovery across the whole project. Matching ignores case, spaces, hyphens, and underscores. Exactly one matching group is pinned; <code>No Multiclip Seq</code> means none was found, while <code>Multiple Groups / Select Multiclip Seq</code> asks you to select the intended group explicitly. A named group must still contain at least one MIDI-capable direct child. Deeper nested sequencing tracks are not included.</p>
       <p>Direct child order is the lane contract. Positions 1-16 map to Lane 1-16, API MIDI channels 0-15, and MIDI notes 36-51. Track and clip names do not affect mapping; reordering tracks intentionally changes it.</p>
       <table>
         <thead><tr><th>Pad row</th><th>Role</th></tr></thead>
@@ -468,7 +468,7 @@
           <tr><td><code>SHIFT + MUTE_1</code></td><td>Toggle child-track Mute mode; row-2 pads then toggle lane mute</td></tr>
           <tr><td><code>MUTE_2</code></td><td>Last Step modifier; press a pattern pad to set the active clip length</td></tr>
           <tr><td><code>SHIFT + MUTE_2</code></td><td>Toggle child-track Solo mode; row-2 pads then toggle lane solo</td></tr>
-          <tr><td><code>ALT + MUTE_2</code></td><td>Select the containing PolySeq group without forgetting the active lane</td></tr>
+          <tr><td><code>ALT + MUTE_2</code></td><td>Select the containing Multiclip Seq Group without forgetting the active lane</td></tr>
           <tr><td>Hold <code>MUTE_4</code> + pattern pad</td><td>Delete that step immediately; scene and lane pads are protected from deletion</td></tr>
       </tbody>
       </table>

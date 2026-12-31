@@ -11,7 +11,8 @@ import java.util.Map;
 final class NestedRhythmClipWriter {
     private final PinnableCursorClip cursorClip;
     private final double clipStepSize;
-    private final Map<Integer, PendingPulseWrite> pendingPulseWrites = new HashMap<>();
+    private final Map<PulseKey, PendingPulseWrite> pendingPulseWrites = new HashMap<>();
+    private Map<PulseKey, PulseWrite> lastWrittenPulses = Map.of();
 
     NestedRhythmClipWriter(final PinnableCursorClip cursorClip, final double clipStepSize) {
         this.cursorClip = cursorClip;
@@ -26,31 +27,72 @@ final class NestedRhythmClipWriter {
         pendingPulseWrites.clear();
         cursorClip.clearSteps();
         cursorClip.getLoopLength().set(loopLengthBeats);
-        final List<NestedRhythmEditablePulse> active =
-                pulses.stream()
-                        .filter(pulse -> pulse.enabled)
-                        .sorted(Comparator.comparingInt(pulse -> pulse.fineStart))
-                        .toList();
-        for (final NestedRhythmEditablePulse pulse : active) {
-            pendingPulseWrites.put(pulse.fineStart, PendingPulseWrite.fromPulse(pulse, settings));
-            cursorClip.setStep(
-                    pulse.fineStart,
-                    pulse.midiNote,
-                    pulse.effectiveVelocity(),
-                    pulse.effectiveBeatDuration(settings));
+        lastWrittenPulses = captureActivePulses(pulses, settings);
+        for (final PulseWrite pulse : sorted(lastWrittenPulses)) {
+            writePulse(pulse);
         }
+    }
+
+    void writeEdits(
+            final List<NestedRhythmEditablePulse> pulses,
+            final NestedRhythmExpressionSettings settings) {
+        cursorClip.setStepSize(clipStepSize);
+        final Map<PulseKey, PulseWrite> next = captureActivePulses(pulses, settings);
+        for (final Map.Entry<PulseKey, PulseWrite> previous : lastWrittenPulses.entrySet()) {
+            if (!next.containsKey(previous.getKey())) {
+                cursorClip.clearStep(previous.getKey().fineStart(), previous.getKey().midiNote());
+                pendingPulseWrites.remove(previous.getKey());
+            }
+        }
+        for (final Map.Entry<PulseKey, PulseWrite> current : next.entrySet()) {
+            if (!current.getValue().equals(lastWrittenPulses.get(current.getKey()))) {
+                writePulse(current.getValue());
+            }
+        }
+        lastWrittenPulses = next;
+    }
+
+    void reset() {
+        pendingPulseWrites.clear();
+        lastWrittenPulses = Map.of();
     }
 
     void handleNoteStepObject(final NoteStep noteStep) {
         if (noteStep.state() == NoteStep.State.Empty) {
             return;
         }
-        final PendingPulseWrite pending = pendingPulseWrites.get(noteStep.x());
-        if (pending == null || pending.midiNote() != noteStep.y()) {
+        final PulseKey key = new PulseKey(noteStep.x(), noteStep.y());
+        final PendingPulseWrite pending = pendingPulseWrites.get(key);
+        if (pending == null) {
             return;
         }
         applyExpressionValues(noteStep, pending);
-        pendingPulseWrites.remove(noteStep.x());
+        pendingPulseWrites.remove(key);
+    }
+
+    private Map<PulseKey, PulseWrite> captureActivePulses(
+            final List<NestedRhythmEditablePulse> pulses,
+            final NestedRhythmExpressionSettings settings) {
+        final Map<PulseKey, PulseWrite> captured = new HashMap<>();
+        for (final NestedRhythmEditablePulse pulse : pulses) {
+            if (!pulse.enabled) {
+                continue;
+            }
+            final PulseWrite write = PulseWrite.fromPulse(pulse, settings);
+            captured.put(write.key(), write);
+        }
+        return Map.copyOf(captured);
+    }
+
+    private List<PulseWrite> sorted(final Map<PulseKey, PulseWrite> pulses) {
+        return pulses.values().stream()
+                .sorted(Comparator.comparingInt(PulseWrite::fineStart))
+                .toList();
+    }
+
+    private void writePulse(final PulseWrite pulse) {
+        pendingPulseWrites.put(pulse.key(), pulse.pending());
+        cursorClip.setStep(pulse.fineStart(), pulse.midiNote(), pulse.velocity(), pulse.duration());
     }
 
     private void applyExpressionValues(final NoteStep step, final PendingPulseWrite pulse) {
@@ -81,6 +123,28 @@ final class NestedRhythmClipWriter {
                     pulse.effectivePitchExpression(settings),
                     pulse.effectiveChance(settings),
                     pulse.effectiveRecurrence());
+        }
+    }
+
+    private record PulseKey(int fineStart, int midiNote) {}
+
+    private record PulseWrite(
+            PulseKey key,
+            int fineStart,
+            int midiNote,
+            int velocity,
+            double duration,
+            PendingPulseWrite pending) {
+        private static PulseWrite fromPulse(
+                final NestedRhythmEditablePulse pulse,
+                final NestedRhythmExpressionSettings settings) {
+            return new PulseWrite(
+                    new PulseKey(pulse.fineStart, pulse.midiNote),
+                    pulse.fineStart,
+                    pulse.midiNote,
+                    pulse.effectiveVelocity(),
+                    pulse.effectiveBeatDuration(settings),
+                    PendingPulseWrite.fromPulse(pulse, settings));
         }
     }
 }

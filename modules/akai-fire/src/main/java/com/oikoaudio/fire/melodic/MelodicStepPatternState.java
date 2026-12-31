@@ -43,15 +43,13 @@ final class MelodicStepPatternState {
         basePattern = mergeObservedWithLatent(observed, basePattern, true);
     }
 
-    MelodicPattern.Step ensureStep(
+    MelodicPattern.Step stepOrDefault(
             final int stepIndex, final Supplier<MelodicPattern.Step> defaultStepSupplier) {
         final MelodicPattern.Step current = currentPattern.step(stepIndex);
         if (current.active()) {
             return current;
         }
-        final MelodicPattern.Step created = defaultStepSupplier.get();
-        currentPattern = currentPattern.withStep(created);
-        return created;
+        return defaultStepSupplier.get();
     }
 
     MelodicPattern.Step restoreGeneratedStepOrDefault(

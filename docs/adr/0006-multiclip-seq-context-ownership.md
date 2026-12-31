@@ -8,8 +8,8 @@ Multiclip Seq edits launcher clips on direct child tracks while the parent group
 
 Multiclip Seq keeps the parent and lane identities separate:
 
-- a named, pinned parent cursor owns only the PolySeq group and its direct-child TrackBank;
-- the selected group or nearest parent group is authoritative when it has a MIDI-capable direct child; otherwise a paged flat project bank finds exactly one group marked `PolySeq` (case- and separator-insensitive), reporting no or multiple matches instead of guessing;
+- a named, pinned parent cursor owns only the Multiclip Seq Group and its direct-child TrackBank;
+- the selected group or nearest parent group is authoritative when it has a MIDI-capable direct child; otherwise a paged flat project bank finds exactly one group marked `Multiclip Seq` (case- and separator-insensitive), reporting no or multiple matches instead of guessing;
 - row 1 launches a child-only project scene and follows it as the editing scene; `ALT` or the select modifier chooses an editing scene without launching it, row 2 selects one of sixteen direct child tracks, and rows 3-4 edit 32 steps of that one child clip;
 - the ordinary selected-track cursor follows the active child track and owns one unpinned launcher cursor clip;
 - targeting selects the exact child `ClipLauncherSlot`, then enables edits only after the selected-track position and cursor-clip scene match;
@@ -29,7 +29,7 @@ Fire sequencing never depends on additive Bitwig clip selection or on the order 
 - Changing the lane or scene deliberately changes Bitwig's selected track and selected child clip once.
 - Launching a scene follows it as the editing scene, while `ALT` or the select modifier can target a different non-playing scene for preparation.
 - Scene, lane, and time retargeting invalidates delayed clip-creation work.
-- Track and clip names remain descriptive and positional child order is authoritative; only the parent group's optional `PolySeq` marker participates in fallback discovery.
+- Track and clip names remain descriptive and positional child order is authoritative; only the parent group's optional `Multiclip Seq` marker participates in fallback discovery.
 - The Fire pattern and Bitwig Detail Editor show the same active Lane Clip.
 - Runtime cursor behavior and repaint load require physical Bitwig/controller smoke testing after automated integration.
 

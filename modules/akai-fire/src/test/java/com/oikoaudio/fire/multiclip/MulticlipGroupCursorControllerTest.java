@@ -39,7 +39,7 @@ class MulticlipGroupCursorControllerTest {
                 .scheduleTask(any(Runnable.class), anyLong());
         when(cursor.exists().get()).thenReturn(true);
         when(cursor.isGroup().get()).thenReturn(true);
-        when(cursor.name().get()).thenReturn("[PolySeq] Grid");
+        when(cursor.name().get()).thenReturn("[Multiclip Seq] Grid");
         final AtomicReference<Boolean> completed = new AtomicReference<>();
         final MulticlipGroupCursorController controller =
                 new MulticlipGroupCursorController(host, cursor);
@@ -86,24 +86,24 @@ class MulticlipGroupCursorControllerTest {
     }
 
     @Test
-    void selectsTheOnlyNamedPolySeqGroupFromTheFlatProjectBank() {
+    void selectsTheOnlyNamedMulticlipSeqGroupFromTheFlatProjectBank() {
         final ControllerHost host = mock(ControllerHost.class);
         final CursorTrack cursor = mock(CursorTrack.class, Mockito.RETURNS_DEEP_STUBS);
         final TrackBank tracks = mock(TrackBank.class, Mockito.RETURNS_DEEP_STUBS);
         final Track drums = track("Drums", true);
-        final Track polySeq = track("[PolySeq] Grid", true);
+        final Track multiclipSeq = track("[Multiclip Seq] Grid", true);
         final Track instrument = track("Synth", false);
         final Track empty = track("", false);
         when(tracks.getSizeOfBank()).thenReturn(4);
         when(tracks.itemCount().get()).thenReturn(3);
         when(tracks.scrollPosition().get()).thenReturn(0);
         when(tracks.getItemAt(0)).thenReturn(drums);
-        when(tracks.getItemAt(1)).thenReturn(polySeq);
+        when(tracks.getItemAt(1)).thenReturn(multiclipSeq);
         when(tracks.getItemAt(2)).thenReturn(instrument);
         when(tracks.getItemAt(3)).thenReturn(empty);
         when(cursor.exists().get()).thenReturn(true);
         when(cursor.isGroup().get()).thenReturn(true);
-        when(cursor.name().get()).thenReturn("[PolySeq] Grid");
+        when(cursor.name().get()).thenReturn("[Multiclip Seq] Grid");
         final Deque<Runnable> tasks = scheduledTasks(host);
         final AtomicReference<MulticlipGroupCursorController.Discovery> completed =
                 new AtomicReference<>();
@@ -116,21 +116,21 @@ class MulticlipGroupCursorControllerTest {
         }
 
         assertEquals(MulticlipGroupCursorController.Discovery.NAMED, completed.get());
-        verify(cursor).selectChannel(polySeq);
+        verify(cursor).selectChannel(multiclipSeq);
     }
 
     @Test
-    void refusesToChooseBetweenMultipleNamedPolySeqGroups() {
+    void refusesToChooseBetweenMultipleNamedMulticlipSeqGroups() {
         final ControllerHost host = mock(ControllerHost.class);
         final CursorTrack cursor = mock(CursorTrack.class, Mockito.RETURNS_DEEP_STUBS);
         final TrackBank tracks = mock(TrackBank.class, Mockito.RETURNS_DEEP_STUBS);
-        final Track polySeqA = track("Poly Seq A", true);
-        final Track polySeqB = track("polyseq b", true);
+        final Track multiclipSeqA = track("Multiclip Seq A", true);
+        final Track multiclipSeqB = track("multiclip-seq b", true);
         when(tracks.getSizeOfBank()).thenReturn(2);
         when(tracks.itemCount().get()).thenReturn(2);
         when(tracks.scrollPosition().get()).thenReturn(0);
-        when(tracks.getItemAt(0)).thenReturn(polySeqA);
-        when(tracks.getItemAt(1)).thenReturn(polySeqB);
+        when(tracks.getItemAt(0)).thenReturn(multiclipSeqA);
+        when(tracks.getItemAt(1)).thenReturn(multiclipSeqB);
         final Deque<Runnable> tasks = scheduledTasks(host);
         final AtomicReference<MulticlipGroupCursorController.Discovery> completed =
                 new AtomicReference<>();
@@ -171,7 +171,7 @@ class MulticlipGroupCursorControllerTest {
         when(tracks.getItemAt(1)).thenReturn(second);
         when(cursor.exists().get()).thenReturn(true);
         when(cursor.isGroup().get()).thenReturn(true);
-        when(cursor.name().get()).thenReturn("[PolySeq] Last");
+        when(cursor.name().get()).thenReturn("[Multiclip Seq] Last");
         final Deque<Runnable> tasks = scheduledTasks(host);
         final AtomicReference<MulticlipGroupCursorController.Discovery> completed =
                 new AtomicReference<>();
@@ -202,7 +202,9 @@ class MulticlipGroupCursorControllerTest {
         when(track.name().get())
                 .thenAnswer(
                         ignored ->
-                                bankPosition.get() + bankIndex == 2 ? "[PolySeq] Last" : "Track");
+                                bankPosition.get() + bankIndex == 2
+                                        ? "[Multiclip Seq] Last"
+                                        : "Track");
         return track;
     }
 
