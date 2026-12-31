@@ -94,6 +94,18 @@ This document now tracks intentional modifications made to the `bitwig-oikontrol
 - Akai Fire now separates fixed `Default Clip Length` for empty clip creation from `Launcher Record Length` for fixed/manual/rounded launcher recording.
 - Added an Akai Fire `Screen Message Hold` preference with 750 ms, 1.5 s, and 3 s OLED transient message durations.
 
+## [2.23.1](https://github.com/oikoaudio/bitwig-oikontrol/compare/oikontrol-v2.23.0...oikontrol-v2.23.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **Melodic Step and Nested Rhythm:** editing a step or pulse now preserves the timing and expression of neighbouring notes.
+* **Poly Step:** rapid pitch edits on a held step replace the pending notes instead of piling up, and step lights no longer stick on an adjacent pad. The fine grid now follows moved clip loops.
+
+### Changed
+
+* **Multiclip Seq:** groups are now found by the name `[Multiclip Seq]` instead of `[PolySeq]`. Rename existing groups, or select the group explicitly.
+
 ## [2.23.0](https://github.com/oikoaudio/bitwig-oikontrol/compare/oikontrol-v2.22.0...oikontrol-v2.23.0) (2026-08-26)
 
 
